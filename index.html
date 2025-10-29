@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Divertido!</title>
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    background: radial-gradient(circle, #1a1a2e, #0f0f1a);
+    color: #fff;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+  }
+  h1 {
+    margin-top: 30px;
+    font-size: 2.5em;
+    color: #6cf;
+  }
+  .container {
+    max-width: 600px;
+    margin: 40px auto;
+    background: #222;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 0 25px rgba(0,0,0,0.4);
+  }
+  .theme-btn, .option, #next-btn, #restart-btn, #login-btn, #logout-btn {
+    display: block;
+    width: 100%;
+    margin: 10px 0;
+    padding: 15px;
+    border: none;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #3b82f6, #06b6d4);
+    color: white;
+    font-size: 1.1em;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  .theme-btn:hover, .option:hover, #next-btn:hover, #restart-btn:hover, #login-btn:hover, #logout-btn:hover {
+    transform: scale(1.03);
+  }
+  .option.correct { background: #16a34a; }
+  .option.wrong { background: #dc2626; }
+  #question { font-size: 1.3em; margin-bottom: 15px; }
+  #timer { font-size: 1.1em; color: #facc15; margin-bottom: 10px; }
+  #feedback { margin-top: 10px; font-size: 1em; }
+  #score { font-size: 1.4em; margin-top: 20px; color: #93c5fd; }
+  #user-info {
+    position: fixed;
+    top: 10px;
+    right: 15px;
+    font-size: 1em;
+    color: #93c5fd;
+  }
+  input {
+    width: 80%;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    text-align: center;
+    font-size: 1em;
+  }
+</style>
+</head>
+<body>
+  <h1>Quiz Divertido!</h1>
+  <div id="user-info"></div>
+  <div class="container" id="container"></div>
+
+<script>
+const perguntas = {
+  matematica: [
+    { q: "Quanto é 7 × 8?", o: ["54", "56", "58", "64"], c: 1, e: "7 × 8 = 56." },
+    { q: "Qual é a raiz quadrada de 81?", o: ["9", "8", "7", "10"], c: 0, e: "√81 = 9." },
+    { q: "Quanto é 12 + 15?", o: ["25", "26", "27", "28"], c: 2, e: "12 + 15 = 27." },
+    { q: "Quanto é 100 ÷ 4?", o: ["20", "25", "30", "40"], c: 1, e: "100 ÷ 4 = 25." },
+    { q: "Qual o valor de π (aproximado)?", o: ["3,14", "3,45", "3,41", "3,04"], c: 0, e: "π ≈ 3,14." }
+  ],
+  geral: [
+    { q: "Qual é o maior oceano do mundo?", o: ["Atlântico", "Índico", "Ártico", "Pacífico"], c: 3, e: "O Oceano Pacífico é o maior." },
+    { q: "Em que continente fica o Egito?", o: ["Ásia", "África", "Europa", "América"], c: 1, e: "O Egito está localizado na África." },
+    { q: "Quem pintou a Mona Lisa?", o: ["Van Gogh", "Picasso", "Leonardo da Vinci", "Michelangelo"], c: 2, e: "Foi Leonardo da Vinci." },
+    { q: "Qual é o planeta mais próximo do Sol?", o: ["Vênus", "Mercúrio", "Marte", "Terra"], c: 1, e: "O planeta mais próximo é Mercúrio." },
+    { q: "Qual é o idioma mais falado do mundo?", o: ["Inglês", "Espanhol", "Mandarim", "Árabe"], c: 2, e: "Mandarim é o mais falado." }
+  ]
+};
+
+let temaAtual, indice = 0, pontuacao = 0, tempo = 15, intervalo;
+let jogador = localStorage.getItem("jogador");
+
+function atualizarUserInfo() {
+  const info = document.getElementById("user-info");
+  if (jogador) {
+    info.innerHTML = 👤 <b>${jogador}</b> <button id="logout-btn" onclick="sair()">Sair</button>;
+  } else {
+    info.innerHTML = "";
+  }
+}
+
+function telaLogin() {
+  const container = document.getElementById("container");
+  container.innerHTML = `
+    <h2>Bem-vindo ao Quiz!</h2>
+    <p>Digite seu nome para começar:</p>
+    <input type="text" id="nome" placeholder="Seu nome">
+    <button id="login-btn" onclick="entrar()">Entrar</button>
+  `;
+}
+
+function entrar() {
+  const nome = document.getElementById("nome").value.trim();
+  if (nome) {
+    jogador = nome;
+    localStorage.setItem("jogador", nome);
+    atualizarUserInfo();
+    telaTemas();
+  } else {
+    alert("Por favor, digite seu nome para continuar!");
+  }
+}
+
+function sair() {
+  localStorage.removeItem("jogador");
+  jogador = null;
+  atualizarUserInfo();
+  telaLogin();
+}
+
+function telaTemas() {
+  const container = document.getElementById("container");
+  container.innerHTML = `
+    <h2>Escolha um tema, ${jogador}:</h2>
+    <button class="theme-btn" onclick="startQuiz('matematica')">🧮 Matemática</button>
+    <button class="theme-btn" onclick="startQuiz('geral')">🌍 Conhecimento Geral</button>
+  `;
+}
+
+function startQuiz(tema) {
+  temaAtual = perguntas[tema];
+  indice = 0; pontuacao = 0;
+  mostrarPergunta();
+}
+
+function mostrarPergunta() {
+  clearInterval(intervalo);
+  const container = document.getElementById("container");
+  const p = temaAtual[indice];
+  tempo = 15;
+  container.innerHTML = `
+    <div id="timer">⏰ Tempo: ${tempo}s</div>
+    <div id="question">${p.q}</div>
+    ${p.o.map((op, i) => <button class='option' onclick='verificar(${i})'>${op}</button>).join("")}
+    <div id="feedback"></div>
+  `;
+  intervalo = setInterval(() => {
+    tempo--;
+    document.getElementById("timer").innerText = ⏰ Tempo: ${tempo}s;
+    if (tempo <= 0) verificar(-1);
+  }, 1000);
+}
+
+function verificar(i) {
+  clearInterval(intervalo);
+  const p = temaAtual[indice];
+  const botoes = document.querySelectorAll(".option");
+  botoes.forEach((b, idx) => {
+    b.disabled = true;
+    if (idx === p.c) b.classList.add("correct");
+    else if (idx === i && i !== p.c) b.classList.add("wrong");
+  });
+  if (i === p.c) {
+    pontuacao += Math.max(10, 150 - (15 - tempo) * 10);
+    document.getElementById("feedback").innerHTML = <p>✅ Correto! ${p.e}</p>;
+  } else {
+    document.getElementById("feedback").innerHTML = <p>❌ Errado! ${p.e}</p>;
+  }
+  setTimeout(() => {
+    indice++;
+    if (indice < temaAtual.length) mostrarPergunta();
+    else {
+      document.getElementById("container").innerHTML = `
+        <h2>Fim do Quiz, ${jogador}!</h2>
+        <p id="score">Sua pontuação final: ${pontuacao}</p>
+        <button id="restart-btn" onclick="telaTemas()">🔁 Escolher outro tema</button>
+      `;
+    }
+  }, 1500);
+}
+
+// Inicialização
+if (jogador) {
+  atualizarUserInfo();
+  telaTemas();
+} else {
+  telaLogin();
+}
+</script>
+</body>
+</html>
