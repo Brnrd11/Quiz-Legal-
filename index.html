@@ -26,7 +26,7 @@
     border-radius: 20px;
     box-shadow: 0 0 25px rgba(0,0,0,0.4);
   }
-  .theme-btn, .option, #next-btn, #restart-btn, #login-btn, #logout-btn {
+  .theme-btn, .option, #restart-btn, #login-btn, #logout-btn {
     display: block;
     width: 100%;
     margin: 10px 0;
@@ -39,7 +39,7 @@
     cursor: pointer;
     transition: 0.3s;
   }
-  .theme-btn:hover, .option:hover, #next-btn:hover, #restart-btn:hover, #login-btn:hover, #logout-btn:hover {
+  .theme-btn:hover, .option:hover, #restart-btn:hover, #login-btn:hover, #logout-btn:hover {
     transform: scale(1.03);
   }
   .option.correct { background: #16a34a; }
@@ -85,6 +85,27 @@ const perguntas = {
     { q: "Quem pintou a Mona Lisa?", o: ["Van Gogh", "Picasso", "Leonardo da Vinci", "Michelangelo"], c: 2, e: "Foi Leonardo da Vinci." },
     { q: "Qual é o planeta mais próximo do Sol?", o: ["Vênus", "Mercúrio", "Marte", "Terra"], c: 1, e: "O planeta mais próximo é Mercúrio." },
     { q: "Qual é o idioma mais falado do mundo?", o: ["Inglês", "Espanhol", "Mandarim", "Árabe"], c: 2, e: "Mandarim é o mais falado." }
+  ],
+  informatica: [
+    { q: "O que significa 'CPU'?", o: ["Central Process Unit", "Computer Personal Unit", "Central Processing Unit", "Core Process Unit"], c: 2, e: "CPU = Central Processing Unit." },
+    { q: "O que é um byte?", o: ["8 bits", "16 bits", "1 bit", "4 bits"], c: 0, e: "1 byte = 8 bits." },
+    { q: "Qual desses é um sistema operacional?", o: ["Python", "Linux", "HTML", "Excel"], c: 1, e: "Linux é um sistema operacional." },
+    { q: "O que é um pixel?", o: ["Unidade de imagem", "Unidade de som", "Programa", "Botão"], c: 0, e: "Pixel é a menor unidade de imagem." },
+    { q: "O que significa 'URL'?", o: ["Universal Resource Locator", "Uniform Resource Locator", "Unified Router Link", "User Route Link"], c: 1, e: "URL = Uniform Resource Locator." }
+  ],
+  cultura: [
+    { q: "Quem é o criador do Mickey Mouse?", o: ["Walt Disney", "Stan Lee", "George Lucas", "Osamu Tezuka"], c: 0, e: "Walt Disney criou o Mickey." },
+    { q: "Qual é o nome do vilão em 'Vingadores: Ultimato'?", o: ["Ultron", "Loki", "Thanos", "Kang"], c: 2, e: "O vilão é Thanos." },
+    { q: "Qual banda cantou 'Bohemian Rhapsody'?", o: ["The Beatles", "Queen", "Pink Floyd", "Coldplay"], c: 1, e: "A música é da banda Queen." },
+    { q: "Quem é o protagonista de 'One Piece'?", o: ["Zoro", "Luffy", "Sanji", "Ace"], c: 1, e: "O protagonista é Luffy." },
+    { q: "Quem canta 'Bad Guy'?", o: ["Billie Eilish", "Ariana Grande", "Dua Lipa", "Sia"], c: 0, e: "É da Billie Eilish." }
+  ],
+  esportes: [
+    { q: "Quantos jogadores há em um time de futebol?", o: ["9", "10", "11", "12"], c: 2, e: "Um time tem 11 jogadores." },
+    { q: "Qual país venceu a Copa 2002?", o: ["Brasil", "Alemanha", "Argentina", "Itália"], c: 0, e: "O Brasil venceu em 2002." },
+    { q: "Quem é o 'Rei do Futebol'?", o: ["Pelé", "Maradona", "Messi", "Cristiano Ronaldo"], c: 0, e: "Pelé é o Rei do Futebol." },
+    { q: "Quantos pontos vale uma cesta de 3 no basquete?", o: ["1", "2", "3", "4"], c: 2, e: "Vale 3 pontos." },
+    { q: "Qual país sediou as Olimpíadas 2016?", o: ["China", "EUA", "Brasil", "Japão"], c: 2, e: "Foi no Rio de Janeiro, Brasil." }
   ]
 };
 
@@ -94,7 +115,7 @@ let jogador = localStorage.getItem("jogador");
 function atualizarUserInfo() {
   const info = document.getElementById("user-info");
   if (jogador) {
-    info.innerHTML = 👤 <b>${jogador}</b> <button id="logout-btn" onclick="sair()">Sair</button>;
+    info.innerHTML = `👤 <b>${jogador}</b> <button id="logout-btn" onclick="sair()">Sair</button>`;
   } else {
     info.innerHTML = "";
   }
@@ -135,6 +156,9 @@ function telaTemas() {
     <h2>Escolha um tema, ${jogador}:</h2>
     <button class="theme-btn" onclick="startQuiz('matematica')">🧮 Matemática</button>
     <button class="theme-btn" onclick="startQuiz('geral')">🌍 Conhecimento Geral</button>
+    <button class="theme-btn" onclick="startQuiz('informatica')">💻 Informática</button>
+    <button class="theme-btn" onclick="startQuiz('cultura')">🎬 Cultura Pop</button>
+    <button class="theme-btn" onclick="startQuiz('esportes')">⚽ Esportes</button>
   `;
 }
 
@@ -152,12 +176,12 @@ function mostrarPergunta() {
   container.innerHTML = `
     <div id="timer">⏰ Tempo: ${tempo}s</div>
     <div id="question">${p.q}</div>
-    ${p.o.map((op, i) => <button class='option' onclick='verificar(${i})'>${op}</button>).join("")}
+    ${p.o.map((op, i) => `<button class='option' onclick='verificar(${i})'>${op}</button>`).join("")}
     <div id="feedback"></div>
   `;
   intervalo = setInterval(() => {
     tempo--;
-    document.getElementById("timer").innerText = ⏰ Tempo: ${tempo}s;
+    document.getElementById("timer").innerText = `⏰ Tempo: ${tempo}s`;
     if (tempo <= 0) verificar(-1);
   }, 1000);
 }
@@ -173,9 +197,9 @@ function verificar(i) {
   });
   if (i === p.c) {
     pontuacao += Math.max(10, 150 - (15 - tempo) * 10);
-    document.getElementById("feedback").innerHTML = <p>✅ Correto! ${p.e}</p>;
+    document.getElementById("feedback").innerHTML = `<p>✅ Correto! ${p.e}</p>`;
   } else {
-    document.getElementById("feedback").innerHTML = <p>❌ Errado! ${p.e}</p>;
+    document.getElementById("feedback").innerHTML = `<p>❌ Errado! ${p.e}</p>`;
   }
   setTimeout(() => {
     indice++;
